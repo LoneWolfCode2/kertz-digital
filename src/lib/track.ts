@@ -13,6 +13,7 @@ export type ConversionEvent =
   | "calculator_used"
   | "directory_request_sent"
   | "checklist_used"
+  | "review_text_copied"
   | "schedule_submit"
   | "schedule_error"
   | "appointment_booked";

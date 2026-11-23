@@ -31,7 +31,6 @@ export const tools: Tool[] = [
     blurb:
       "Pick your trade and tone. Get a short text to send happy customers, with your review link in it.",
     time: "1 minute",
-    soon: true,
   },
   {
     slug: "busy-season-calendar",
