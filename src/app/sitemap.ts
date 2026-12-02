@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { industries } from "@/content/industries";
 import { services } from "@/content/services";
 import { toolHref, tools } from "@/content/tools";
+import { getDirectoryTrades, getListings } from "@/lib/directory";
 import { absoluteUrl } from "@/lib/seo";
 
 // Add new public routes here so search engines can find them.
@@ -24,8 +25,15 @@ const routes: { path: string; priority: number }[] = [
   { path: "/book", priority: 0.8 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.map(({ path, priority }) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const directory = [
+    ...(await getDirectoryTrades()).map((t) => ({
+      path: `/directory/${t.slug}`,
+      priority: 0.6,
+    })),
+    ...(await getListings()).map((l) => ({ path: l.href, priority: 0.5 })),
+  ];
+  return [...routes, ...directory].map(({ path, priority }) => ({
     url: absoluteUrl(path),
     changeFrequency: "monthly",
     priority,

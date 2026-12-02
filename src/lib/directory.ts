@@ -35,6 +35,10 @@ export type Listing = {
   name: string;
   /** Industry labels, e.g. ["HVAC", "Plumbing"]. */
   trades: string[];
+  /** Industry slugs in the same order, e.g. ["hvac", "plumbing"]. */
+  tradeSlugs: string[];
+  /** The listing's own page, under its first trade. */
+  href: string;
   phone: string;
   phoneHref: string;
   website?: string;
@@ -134,6 +138,7 @@ const slugify = (s: string) =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
+    .replace(/['’]/g, "")
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
@@ -172,10 +177,16 @@ export function toListings(text: string): Listing[] {
       throw new Error(`directory.csv row ${line}: "${r.name}" is listed twice`);
     }
     seen.add(slug);
+    const trades = list(r.trade);
+    const tradeSlugs = trades.map(
+      (t) => industries.find((x) => x.label === t)?.slug ?? slugify(t),
+    );
     return {
       slug,
       name: r.name,
-      trades: list(r.trade),
+      trades,
+      tradeSlugs,
+      href: `/directory/${tradeSlugs[0]}/${slug}`,
       ...formatPhone(r.phone),
       website: r.website || undefined,
       googleUrl: r.google_url || undefined,
@@ -195,4 +206,38 @@ export async function getListings(): Promise<Listing[]> {
     (a, b) =>
       a.trades[0].localeCompare(b.trades[0]) || a.name.localeCompare(b.name),
   );
+}
+
+/** How each trade reads as a group of businesses, for page titles. */
+export const TRADE_GROUP: Record<string, { plural: string; one: string }> = {
+  hvac: { plural: "HVAC companies", one: "HVAC company" },
+  plumbing: { plural: "plumbers", one: "plumber" },
+  electrical: { plural: "electricians", one: "electrician" },
+  roofing: { plural: "roofers", one: "roofer" },
+  landscaping: { plural: "landscapers", one: "landscaper" },
+  "pest-control": {
+    plural: "pest control companies",
+    one: "pest control company",
+  },
+};
+
+export function tradeGroup(tradeSlug: string) {
+  return (
+    TRADE_GROUP[tradeSlug] ?? {
+      plural: `${tradeSlug.replace(/-/g, " ")} businesses`,
+      one: `${tradeSlug.replace(/-/g, " ")} business`,
+    }
+  );
+}
+
+/** Trades that have at least one listing, in the site's industry order. */
+export async function getDirectoryTrades() {
+  const listings = await getListings();
+  return industries
+    .filter((i) => listings.some((l) => l.tradeSlugs.includes(i.slug)))
+    .map((i) => ({
+      slug: i.slug,
+      label: i.label,
+      count: listings.filter((l) => l.tradeSlugs.includes(i.slug)).length,
+    }));
 }

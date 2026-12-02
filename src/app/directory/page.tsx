@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buttonVariants } from "@/components/ui/button";
 import { industries } from "@/content/industries";
-import { getListings } from "@/lib/directory";
+import { getDirectoryTrades, getListings, tradeGroup } from "@/lib/directory";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -18,6 +18,7 @@ export const metadata = pageMetadata({
 
 export default async function DirectoryPage() {
   const listings = await getListings();
+  const byTrade = await getDirectoryTrades();
   const trades = industries
     .map((i) => i.label)
     .filter((t) => listings.some((l) => l.trades.includes(t)));
@@ -64,6 +65,28 @@ export default async function DirectoryPage() {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6 lg:col-span-4">
+          {byTrade.length > 0 && (
+            <nav
+              aria-label="Browse by trade"
+              className="border border-border bg-card p-6"
+            >
+              <p className="label-mono text-muted-foreground">
+                Browse by trade
+              </p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {byTrade.map((t) => (
+                  <li key={t.slug}>
+                    <Link
+                      href={`/directory/${t.slug}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      Austin {tradeGroup(t.slug).plural} ({t.count})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <div className="border border-foreground bg-secondary p-6">
             <p className="label-mono text-muted-foreground">
               For business owners

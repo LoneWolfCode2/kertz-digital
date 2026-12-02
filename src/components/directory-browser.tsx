@@ -109,7 +109,14 @@ export function DirectoryBrowser({
               <p className="label-mono text-muted-foreground">
                 {l.trades.join(" · ")}
               </p>
-              <h2 className="font-display text-lg">{l.name}</h2>
+              <h2 className="font-display text-lg">
+                <Link
+                  href={l.href}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {l.name}
+                </Link>
+              </h2>
               {l.description && (
                 <p className="text-sm text-muted-foreground text-pretty">
                   {l.description}
