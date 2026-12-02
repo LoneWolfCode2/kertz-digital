@@ -43,3 +43,6 @@ next-env.d.ts
 kertz-digital-seo.patch
 kertz-digital-scheduler.patch
 kertz-digital-sms-phone.patch
+kertz-digital-review-text.patch
+.gitignore
+kertz-digital-directory-pages.patch
